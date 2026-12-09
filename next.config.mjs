@@ -1,10 +1,15 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  images: {
-    remotePatterns: [
-      { protocol: "https", hostname: "i.postimg.cc" },
-      { protocol: "https", hostname: "images.unsplash.com" },
-    ],
+  agentRules: false,
+  experimental: { agentUpgrade: false },
+  async redirects() {
+    return [
+      {
+        source: "/opengraph-image",
+        destination: "/opengraph-image.png",
+        permanent: true,
+      },
+    ];
   },
 };
 

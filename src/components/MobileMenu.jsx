@@ -1,49 +1,61 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useRef } from "react";
 import Link from "next/link";
 
 export default function MobileMenu({ links, resume }) {
-  const [open, setOpen] = useState(false);
-
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e) => e.key === "Escape" && setOpen(false);
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open]);
-
+  const menu = useRef(null);
+  function close() {
+    if (menu.current) menu.current.open = false;
+  }
   return (
-    <div className="md:hidden">
-      <button
-        type="button"
-        aria-expanded={open}
-        aria-controls="mobile-nav"
-        onClick={() => setOpen((o) => !o)}
-        className="label -mr-2 px-2 py-3 text-fg"
-      >
-        {open ? "Close" : "Menu"}
-      </button>
+    <details
+      className="mobile-menu md:hidden"
+      ref={menu}
+      onKeyDown={(e) => {
+        if (e.key === "Escape") {
+          close();
+          menu.current?.querySelector("summary")?.focus();
+        }
+      }}
+      onBlur={(e) => {
+        if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget))
+          close();
+      }}
+    >
+      <summary aria-controls="mobile-nav">
+        <span>Menu</span>
+        <span>Close</span>
+      </summary>
       <nav
         id="mobile-nav"
         aria-label="Primary"
-        hidden={!open}
         className="absolute inset-x-0 top-16 border-b border-line bg-bg"
       >
         <ul className="wrap divide-y divide-line">
           {links.map((item) => (
             <li key={item.href}>
-              <Link href={item.href} onClick={() => setOpen(false)} className="display block py-4 text-3xl">
+              <Link
+                href={item.href}
+                onClick={close}
+                className="display block py-4 text-3xl"
+              >
                 {item.label}
               </Link>
             </li>
           ))}
           <li>
-            <a href={resume} target="_blank" rel="noopener" className="display block py-4 text-3xl">
-              Résumé <span aria-hidden className="text-accent">↗</span>
+            <a
+              href={resume}
+              target="_blank"
+              rel="noopener"
+              onClick={close}
+              className="display block py-4 text-3xl"
+            >
+              Résumé ↗
             </a>
           </li>
         </ul>
       </nav>
-    </div>
+    </details>
   );
 }

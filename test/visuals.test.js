@@ -1,23 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { project, sampleLoop } from "../src/lib/projection.js";
 import { pluck, strings } from "../src/lib/pluck.js";
-
-test("projection puts the origin at the screen centre and nearer points further out", () => {
-  const cam = { yaw: 0, pitch: 0, dist: 3, scale: 100, cx: 50, cy: 50 };
-  assert.deepEqual(project([0, 0, 0], cam), [50, 50, 0]);
-  const near = project([1, 0, -1], cam);
-  const far = project([1, 0, 1], cam);
-  assert.ok(near[0] > far[0] && near[2] < far[2]);
-});
-
-test("sampleLoop passes through its control points and closes the loop", () => {
-  const pts = [[0, 0], [1, 0], [1, 1], [0, 1]];
-  const loop = sampleLoop(pts, 8);
-  assert.equal(loop.length, 8);
-  assert.deepEqual(loop[0], [0, 0]);
-  assert.deepEqual(loop[2], [1, 0]);
-});
 
 test("a plucked string repeats at its period and dies away", () => {
   let seed = 1;

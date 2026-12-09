@@ -39,7 +39,7 @@ export default function Strings() {
     <div className="rounded-md bg-carbon p-5 text-on-carbon sm:p-8">
       <div className="flex flex-wrap items-baseline justify-between gap-3">
         <p className="label text-on-carbon-muted">Standard tuning · pluck one, or drag to strum</p>
-        <p className="label text-volt tabular-nums" aria-live="polite">
+        <p className="label text-ice tabular-nums" aria-live="polite">
           {last ?? "Sound on, if you're brave"}
         </p>
       </div>
@@ -56,14 +56,14 @@ export default function Strings() {
             onPointerEnter={(e) => e.pointerType === "mouse" && e.buttons === 1 && play(i)}
             className="group flex h-11 w-full items-center gap-4 rounded-sm outline-offset-0 sm:h-12"
           >
-            <span className="label w-8 shrink-0 text-left text-on-carbon-muted group-hover:text-volt">
+            <span className="label w-8 shrink-0 text-left text-on-carbon-muted group-hover:text-ice">
               {s.note}
               <sub className="text-[0.6rem]">{s.octave}</sub>
             </span>
             <span
               ref={(el) => (lines.current[i] = el)}
               style={{ "--amp": `${4 - i * 0.4}px`, height: `${3 - i * 0.4}px` }}
-              className="string-line block flex-1 rounded-full bg-gradient-to-r from-[#8a8577] via-[#d9d4c7] to-[#8a8577] transition-colors group-hover:from-volt group-hover:via-volt group-hover:to-volt"
+              className="string-line block flex-1 rounded-full bg-gradient-to-r from-[#8a8577] via-[#d9d4c7] to-[#8a8577] transition-colors group-hover:from-ice group-hover:via-ice group-hover:to-ice"
             />
             <span className="label hidden w-24 shrink-0 text-right text-on-carbon-muted sm:block">
               {i < 4 ? "bass too" : "guitar only"}

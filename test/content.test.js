@@ -26,16 +26,19 @@ test("the timeline runs internship → move → SAIT → graduation", () => {
   assert.deepEqual([...idx].sort((a, b) => a - b), idx);
 });
 
-test("projects have unique slugs, the four featured ones, and art that exists", () => {
+test("projects have unique slugs, the seven featured ones, and art that exists", () => {
   const slugs = projects.map((p) => p.slug);
   assert.equal(new Set(slugs).size, slugs.length);
   assert.deepEqual(
     projects.filter((p) => p.featured).map((p) => p.title),
-    ["Diskarte", "Resoniq", "FJuan", "BMR Pharmacy"]
+    ["Diskarte", "Resoniq", "KindaMoving", "Barya", "Aral", "FJuan", "SWARM"]
   );
   for (const p of projects) {
     assert.ok(p.logo || p.image, `${p.title} has no art`);
-    if (p.logo) assert.ok(existsSync(new URL(`../public${p.logo}`, import.meta.url)), `${p.logo} missing`);
+    for (const art of [p.logo, p.image, p.preview, p.mobilePreview].filter(Boolean)) {
+      assert.ok(art.startsWith("/projects/"), `${p.title} art must be local`);
+      assert.ok(existsSync(new URL(`../public${art}`, import.meta.url)), `${art} missing`);
+    }
     for (const url of Object.values(p.links ?? {})) assert.match(url, /^https:\/\//);
   }
 });

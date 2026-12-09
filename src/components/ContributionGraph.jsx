@@ -22,7 +22,7 @@ export default function ContributionGraph({ days, label }) {
   };
 
   return (
-    <div className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+    <div role="region" aria-label="Daily GitHub contributions" tabIndex={0} className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
       <div
         ref={box}
         role="img"
@@ -42,7 +42,7 @@ export default function ContributionGraph({ days, label }) {
         </div>
         {tip && (
           <p
-            className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full rounded-sm bg-volt px-2.5 py-1.5 text-xs whitespace-nowrap text-[#0f0f0e]"
+            className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full rounded-sm bg-ice px-2.5 py-1.5 text-xs whitespace-nowrap text-[#0f0f0e]"
             style={{ left: tip.x, top: tip.y - 6 }}
           >
             {tip.text}

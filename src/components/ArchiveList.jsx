@@ -11,14 +11,15 @@ export default function ArchiveList({ projects }) {
   const [active, setActive] = useState(null);
 
   const move = (e) => {
-    if (e.pointerType !== "mouse") return;
+    if (e.pointerType !== "mouse" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     if (!armed) setArmed(true);
     box.current?.style.setProperty("transform", `translate(${e.clientX + 24}px, ${e.clientY - 90}px)`);
   };
 
+  const preview = projects.find(p => p.slug === active);
+
   return (
     <div
-      onPointerEnter={(e) => e.pointerType === "mouse" && setArmed(true)}
       onPointerMove={move}
       onPointerLeave={() => setActive(null)}
     >
@@ -52,17 +53,17 @@ export default function ArchiveList({ projects }) {
           style={{ transform: "translate(-999px, -999px)" }}
           className={`pointer-events-none fixed top-0 left-0 z-30 hidden aspect-[16/10] w-72 overflow-hidden rounded-md bg-carbon shadow-2xl transition-opacity duration-200 lg:block ${active ? "opacity-100" : "opacity-0"}`}
         >
-          {projects.map((p) => (
+          {preview && (
             <Image
-              key={p.slug}
-              src={p.logo ?? p.image}
+              key={preview.slug}
+              src={preview.logo ?? preview.image}
               alt=""
               fill
               sizes="288px"
               loading="eager"
-              className={`object-cover ${p.logo ? "" : "object-top"} transition-opacity duration-200 ${active === p.slug ? "opacity-100" : "opacity-0"}`}
+              className="object-cover"
             />
-          ))}
+          )}
         </div>
       )}
     </div>

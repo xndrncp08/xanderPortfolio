@@ -1,6 +1,6 @@
 import { getGitHubActivity } from "@/lib/github";
 import { profile } from "@/data/content";
-import ContributionViews from "./ContributionViews";
+import ContributionGraph from "./ContributionGraph";
 import Section from "./Section";
 
 const num = new Intl.NumberFormat("en-CA");
@@ -21,10 +21,9 @@ export default async function GitHubActivity() {
   return (
     <Section
       id="receipts"
-      index="07"
       label={`github.com/${profile.github}`}
-      title="Receipts."
-      intro="Real contributions from the last twelve months, fetched from GitHub and refreshed twice a day. Not a screenshot, not vibes."
+      title="On GitHub."
+      intro="A year of contributions and the repositories I’ve been working on. Refreshed twice a day."
       className="carbon"
     >
       {summary ? (
@@ -35,19 +34,19 @@ export default async function GitHubActivity() {
               ["Active days", num.format(summary.active)],
               ["Longest streak", `${summary.longest}d`],
               ["Busiest day", summary.busiest?.count || "—", summary.busiest?.count ? dayName(summary.busiest.date) : null],
-            ].map(([term, value, note], i) => (
-              <div key={term} className="reveal flex flex-col-reverse border-t border-line pt-4" style={{ "--d": `${i * 60}ms` }}>
+            ].map(([term, value, note]) => (
+              <div key={term} className="flex flex-col-reverse border-t border-line pt-4">
                 <dt className="label mt-2">
                   {term}
                   {note && ` · ${note}`}
                 </dt>
-                <dd className="display text-5xl text-volt tabular-nums sm:text-6xl">{value}</dd>
+                <dd className="display text-5xl text-ice tabular-nums sm:text-6xl">{value}</dd>
               </div>
             ))}
           </dl>
 
-          <div className="reveal mt-12">
-            <ContributionViews
+          <div className="mt-12">
+            <ContributionGraph
               days={days}
               label={`${num.format(summary.total)} contributions on ${summary.active} days in the last year.`}
             />
@@ -59,7 +58,7 @@ export default async function GitHubActivity() {
               <li key={m.month} className="flex flex-col items-center gap-1.5">
                 <span className="label tabular-nums">{m.count}</span>
                 <span aria-hidden className="flex h-20 w-full items-end">
-                  <span className="w-full rounded-t-[2px] bg-volt/80" style={{ height: `${Math.max(2, (m.count / peak) * 100)}%` }} />
+                  <span className="w-full rounded-t-[2px] bg-ice/80" style={{ height: `${Math.max(2, (m.count / peak) * 100)}%` }} />
                 </span>
                 <span className="label">
                   <span aria-hidden>
@@ -74,7 +73,7 @@ export default async function GitHubActivity() {
         </>
       ) : (
         <p className="border-t border-line pt-6 text-lg">
-          GitHub isn&apos;t answering right now, which is ironic for a section called Receipts.{" "}
+          The contribution calendar is temporarily unavailable.{" "}
           <a href={profileUrl} target="_blank" rel="noopener" className="link">
             See my activity on GitHub<span aria-hidden> ↗</span>
           </a>
@@ -89,7 +88,7 @@ export default async function GitHubActivity() {
               <li key={r.name} className={`border-b border-line ${i % 2 === 0 ? "sm:border-r sm:pr-8" : "sm:pl-8"}`}>
                 <a href={r.url} target="_blank" rel="noopener" className="group block py-6">
                   <p className="flex items-baseline justify-between gap-4">
-                    <span className="text-lg font-medium group-hover:text-volt">{r.name}</span>
+                    <span className="text-lg font-medium group-hover:text-ice">{r.name}</span>
                     <span className="label shrink-0">{pushed(r.pushedAt)}</span>
                   </p>
                   {r.description && <p className="mt-1 line-clamp-2 text-muted">{r.description}</p>}

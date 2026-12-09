@@ -1,14 +1,25 @@
-import { Bricolage_Grotesque, Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
+import localFont from "next/font/local";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import Reveals from "@/components/Reveals";
 import { profile, site } from "@/data/content";
 import "./globals.css";
 
-const display = Bricolage_Grotesque({ subsets: ["latin"], axes: ["wdth", "opsz"], variable: "--font-bricolage" });
-const serif = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["normal", "italic"], variable: "--font-instrument" });
-const sans = Geist({ subsets: ["latin"], variable: "--font-geist" });
-const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono" });
+const display = localFont({
+  src: "./fonts/space-grotesk-latin.woff2",
+  weight: "300 700",
+  variable: "--face-display",
+});
+const sans = localFont({
+  src: "./fonts/inter-latin.woff2",
+  weight: "100 900",
+  variable: "--face-body",
+});
+const mono = localFont({
+  src: "./fonts/ibm-plex-mono-latin-400.woff2",
+  weight: "400",
+  variable: "--face-mono",
+  preload: false,
+});
 
 export const metadata = {
   metadataBase: new URL(site.url),
@@ -24,27 +35,21 @@ export const metadata = {
     url: site.url,
     locale: "en_CA",
   },
-  twitter: { card: "summary_large_image", title: site.title, description: site.description },
+  twitter: {
+    card: "summary_large_image",
+    title: site.title,
+    description: site.description,
+  },
 };
 
-export const viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f1efe9" },
-    { media: "(prefers-color-scheme: dark)", color: "#0d0d0c" },
-  ],
-};
+export const viewport = { themeColor: "#1b2f9b" };
 
 export default function RootLayout({ children }) {
   return (
     <html
       lang="en"
-      suppressHydrationWarning
-      className={`${display.variable} ${serif.variable} ${sans.variable} ${mono.variable}`}
+      className={`${display.variable} ${sans.variable} ${mono.variable}`}
     >
-      <head>
-        {/* Gates the scroll reveals: without JS, nothing starts hidden. */}
-        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
-      </head>
       <body>
         <a
           href="#main"
@@ -55,7 +60,6 @@ export default function RootLayout({ children }) {
         <Header />
         <main id="main">{children}</main>
         <Footer />
-        <Reveals />
       </body>
     </html>
   );
