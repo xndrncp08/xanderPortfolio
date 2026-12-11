@@ -28,6 +28,7 @@ export default function MobileMenu({ links, resume }) {
       </summary>
       <nav
         id="mobile-nav"
+        data-lenis-prevent
         aria-label="Primary"
         className="absolute inset-x-0 top-16 border-b border-line bg-bg"
       >

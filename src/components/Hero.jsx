@@ -18,9 +18,14 @@ export default function Hero() {
             <span aria-hidden="true" /> Software developer
           </p>
           <h1 id="hero-title">
-            Xander
-            <br />
-            Rancap<span>.</span>
+            <span className="line">
+              <span>Xander</span>
+            </span>{" "}
+            <span className="line">
+              <span>
+                Rancap<span>.</span>
+              </span>
+            </span>
           </h1>
           <p className="hero-intro">
             I build full-stack software in Calgary for musicians chasing a tone,

@@ -1,6 +1,7 @@
 import localFont from "next/font/local";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import Motion from "@/components/Motion";
 import { profile, site } from "@/data/content";
 import "./globals.css";
 
@@ -60,6 +61,7 @@ export default function RootLayout({ children }) {
         <Header />
         <main id="main" tabIndex={-1}>{children}</main>
         <Footer />
+        <Motion />
       </body>
     </html>
   );

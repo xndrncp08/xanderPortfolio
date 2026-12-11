@@ -335,6 +335,8 @@ export function createSignalCore(
   scene.add(root);
   const camera = new THREE.OrthographicCamera(-3, 3, 3, -3, 0.1, 30);
   let angle = 0,
+    turn = 0,
+    last = 0,
     spread = 1,
     goal = 1,
     frame = 0,
@@ -344,8 +346,11 @@ export function createSignalCore(
     focus = 0;
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   const raycaster = new THREE.Raycaster();
-  function draw() {
+  function draw(time: number) {
     frame = 0;
+    // Ease at the same pace on 60 Hz and 120 Hz screens; a resumed loop starts from one frame.
+    const elapsed = time - last > 100 ? 16.7 : time - last;
+    last = time;
     if (!visible || document.hidden) return;
     const { clientWidth: w, clientHeight: h } = canvas;
     if (!w || !h) return;
@@ -363,7 +368,8 @@ export function createSignalCore(
     camera.right = (span * w) / h / 2;
     camera.left = -camera.right;
     camera.updateProjectionMatrix();
-    const step = motion.matches ? 1 : 0.16;
+    const step = motion.matches ? 1 : 1 - Math.pow(0.84, elapsed / 16.7);
+    angle += (turn - angle) * step;
     const targetFocus = !closing && inspected >= 0 ? 1 : 0;
     focus += (targetFocus - focus) * step;
     camera.position.set(
@@ -385,7 +391,8 @@ export function createSignalCore(
     renderer.render(scene, camera);
     if (
       Math.abs(targetSpread - spread) > 0.002 ||
-      Math.abs(targetFocus - focus) > 0.002
+      Math.abs(targetFocus - focus) > 0.002 ||
+      Math.abs(turn - angle) > 0.001
     )
       request();
   }
@@ -432,7 +439,7 @@ export function createSignalCore(
       request();
     },
     rotate(delta: number) {
-      angle += delta;
+      turn += delta;
       request();
     },
     assemble(assembled: boolean) {

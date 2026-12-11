@@ -102,9 +102,9 @@ body {
   border: 1px solid transparent;
   border-radius: 4px;
   transition:
-    background 0.2s,
-    color 0.2s,
-    transform 0.2s;
+    background 0.25s var(--ease),
+    color 0.25s var(--ease),
+    translate 0.35s var(--ease);
 }
 .btn-primary {
   background: #f2f3ff;
@@ -112,7 +112,7 @@ body {
 }
 .btn-primary:hover {
   background: #fff;
-  transform: translateY(-2px);
+  translate: 0 -2px;
 }
 .btn-ghost {
   border-color: currentColor;
@@ -178,7 +178,13 @@ body {
 .personal-fold b {
   font: 1.3rem var(--font-mono);
 }
-.personal-fold[open] > summary b {
+.personal-fold summary b,
+.archive-fold summary svg {
+  display: inline-block;
+  transition: transform 0.45s var(--ease);
+}
+.personal-fold[open] > summary b,
+.archive-fold[open] > summary svg {
   transform: rotate(45deg);
 }
 .about-section .personal-fold summary:hover {
@@ -270,6 +276,11 @@ body {
 .contact-links a:last-child {
   margin-left: auto;
 }
+.contact-links a,
+.email-link {
+  text-decoration: underline transparent;
+  transition: text-decoration-color 0.3s var(--ease);
+}
 .contact-links a:hover,
 .email-link:hover,
 .link:hover {
@@ -346,7 +357,8 @@ body {
   --mist: #dce3ef;
   --copper: #ffba85;
   --gutter: clamp(1.25rem, 5vw, 5.4rem);
-  --chapter: calc(100dvh - 4rem);
+  /* svh stays fixed while mobile toolbars collapse, so chapters never reflow mid-scroll. */
+  --chapter: calc(100svh - 4rem);
 }
 body {
   isolation: isolate;
@@ -358,6 +370,10 @@ body {
 .scene {
   min-height: var(--chapter);
   position: relative;
+}
+/* Departing content sinks beneath the next chapter's edge. */
+.scene:not(.work-index) {
+  overflow: clip;
 }
 .scene > .wrap,
 .site-footer,
@@ -413,6 +429,14 @@ body {
 }
 .desktop-nav a {
   padding: 12px 0;
+}
+.desktop-nav a,
+.availability,
+.exhibit-nav a,
+.exhibit-tail a {
+  text-decoration: underline transparent;
+  text-underline-offset: 5px;
+  transition: text-decoration-color 0.3s var(--ease);
 }
 .desktop-nav a:hover,
 .availability:hover,
@@ -488,8 +512,9 @@ summary::-webkit-details-marker {
   overflow: hidden;
   pointer-events: none;
   perspective: 1500px;
-  --x: 72%;
-  --y: 49%;
+  container-type: size;
+  --x: 72;
+  --y: 49;
   --tilt: 58deg;
   --turn: -32deg;
   --lift: 18px;
@@ -499,16 +524,16 @@ summary::-webkit-details-marker {
   position: absolute;
   width: clamp(230px, 37vw, 650px);
   aspect-ratio: 1.18;
-  top: var(--y);
-  left: var(--x);
+  top: 0;
+  left: 0;
+  translate: calc(var(--x) * 1cqw) calc(var(--y) * 1cqh);
   transform: translate(-50%, -50%) rotateX(var(--tilt)) rotateZ(var(--turn));
   transform-style: preserve-3d;
   transition:
     transform 0.85s var(--ease),
-    left 0.85s var(--ease),
-    top 0.85s var(--ease),
-    opacity 0.6s,
-    color 0.6s;
+    translate 0.85s var(--ease),
+    opacity 0.6s var(--ease),
+    color 0.6s var(--ease);
 }
 .carrier-stack i {
   position: absolute;
@@ -532,26 +557,26 @@ summary::-webkit-details-marker {
   --layer: 3;
 }
 .carrier[data-form="index"] {
-  --x: 18%;
-  --y: 78%;
+  --x: 18;
+  --y: 78;
   --tilt: 68deg;
   --turn: -27deg;
   --lift: 8px;
   color: #576b8f;
 }
 .carrier[data-form="reverse"] {
-  --x: 31%;
+  --x: 31;
   --turn: 24deg;
   --tilt: 47deg;
 }
 .carrier[data-form="portrait"] {
-  --x: 27%;
+  --x: 27;
   --tilt: 17deg;
   --turn: -8deg;
 }
 .carrier[data-form="practice"] {
-  --x: 18%;
-  --y: 74%;
+  --x: 18;
+  --y: 74;
   --tilt: 62deg;
   --lift: 11px;
 }
@@ -622,7 +647,7 @@ body:not(:has([data-scene])) .carrier {
   line-height: 0.84;
   margin: clamp(26px, 4vh, 46px) 0 28px;
 }
-.hero-copy h1 span,
+.hero-copy h1 .line > span > span,
 .contact-field h2 span {
   color: var(--copper);
 }
@@ -667,6 +692,7 @@ body:not(:has([data-scene])) .carrier {
 }
 .processor-poster {
   background: url("/projects/signal-core.webp") center/contain no-repeat;
+  transition: opacity 0.5s var(--ease) 0.3s;
 }
 .core-stage {
   touch-action: pan-y;
@@ -677,8 +703,9 @@ body:not(:has([data-scene])) .carrier {
 .scope[data-ready="true"] .core-stage:active {
   cursor: grabbing;
 }
-.scope:has(.core-stage[data-live]) .processor-poster {
-  background: none;
+.scope:has(.core-stage[data-live]) .processor-poster,
+.return-stage[data-live]::before {
+  opacity: 0;
 }
 .scope-dial {
   position: absolute;
@@ -774,6 +801,14 @@ body:not(:has([data-scene])) .carrier {
   padding: 9px 5px;
   cursor: pointer;
 }
+.scope-caption button,
+.scope-inspect a,
+.index-spread nav li a,
+.practice-list h3,
+.archive-fold > summary,
+.personal-fold > summary {
+  transition: color 0.3s var(--ease);
+}
 .scope-caption button:hover,
 .scope-inspect a:hover {
   color: #ffd1a9;
@@ -821,8 +856,27 @@ body:not(:has([data-scene])) .carrier {
   padding: 8px 0;
   gap: 18px;
 }
-.text-link:hover svg {
+.text-link svg,
+.resume-link svg,
+.email-link svg,
+.contact-links a svg,
+.scope-inspect a svg,
+.exhibit-tail a svg,
+.index-spread nav a svg,
+.hero-footer a span {
+  transition: transform 0.35s var(--ease);
+}
+.text-link:hover svg,
+.resume-link:hover svg,
+.email-link:hover svg,
+.contact-links a:hover svg,
+.scope-inspect a:hover svg {
   transform: translate(2px, -2px);
+}
+.exhibit-tail a:hover svg,
+.index-spread nav a:hover svg,
+.hero-footer a:hover span {
+  transform: translateY(3px);
 }
 
 .work-index,
@@ -953,7 +1007,7 @@ body:not(:has([data-scene])) .carrier {
   grid-template-columns: minmax(0, 44fr) minmax(0, 56fr);
   align-items: center;
   gap: clamp(20px, 3.5vw, 52px);
-  padding-block: clamp(24px, 4dvh, 64px);
+  padding-block: clamp(24px, 4svh, 64px);
 }
 .exhibit-copy {
   --title-size: 7.8vw;
@@ -1056,6 +1110,10 @@ body:not(:has([data-scene])) .carrier {
 .exhibit-phone img {
   object-fit: cover;
   object-position: top;
+  transition: scale 0.9s var(--ease);
+}
+.plate-link:hover .exhibit-screen img {
+  scale: 1.035;
 }
 .project-exhibit[data-screen="false"] .exhibit-screen img {
   object-fit: contain;
@@ -1263,11 +1321,12 @@ body:not(:has([data-scene])) .carrier {
   position: relative;
   aspect-ratio: 1.25;
 }
-.return-stage {
+.return-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
   background: url("/projects/signal-return.webp") center/contain no-repeat;
-}
-.return-stage[data-live] {
-  background: none;
+  transition: opacity 0.5s var(--ease) 0.3s;
 }
 .return-label {
   left: 8%;
@@ -1325,66 +1384,6 @@ body:not(:has([data-scene])) .carrier {
   text-underline-offset: 4px;
 }
 
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .scene {
-      view-timeline-name: --scene;
-      view-timeline-inset: 4rem 0;
-    }
-    .project-exhibit,
-    .portrait-inset {
-      animation: seat-plate linear both;
-      animation-timeline: --scene;
-      animation-range: entry 0% exit 100%;
-    }
-    .exhibit-copy {
-      animation: seat-type linear both;
-      animation-timeline: --scene;
-      animation-range: entry 0% entry 95%;
-    }
-    .reading-track {
-      animation: read-page linear both;
-      animation-timeline: scroll(root);
-    }
-  }
-}
-@keyframes seat-plate {
-  0% {
-    transform: perspective(1100px) rotateY(-10deg);
-    translate: 0 16%;
-    rotate: 4deg;
-    scale: 0.9;
-  }
-  46%,
-  55% {
-    transform: perspective(1100px) rotateY(0);
-    translate: 0 0;
-    rotate: 0deg;
-    scale: 1;
-  }
-  100% {
-    transform: perspective(1100px) rotateY(6deg);
-    translate: 0 13%;
-    rotate: -3deg;
-    scale: 0.96;
-  }
-}
-@keyframes seat-type {
-  from {
-    translate: 0 25px;
-  }
-  to {
-    translate: 0 0;
-  }
-}
-@keyframes read-page {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
 @media (min-width: 801px) and (max-height: 620px) {
   .scope {
     max-height: none;
@@ -1422,7 +1421,7 @@ body:not(:has([data-scene])) .carrier {
   .exhibit-body,
   .showcase[data-form="reverse"] .exhibit-body {
     grid-template-columns: minmax(0, 1fr);
-    gap: clamp(20px, 3.5dvh, 36px);
+    gap: clamp(20px, 3.5svh, 36px);
     align-content: center;
   }
   .showcase[data-form="reverse"] .exhibit-copy,
@@ -1478,8 +1477,8 @@ body:not(:has([data-scene])) .carrier {
     min-width: 5.8em;
   }
   .carrier {
-    --x: 63%;
-    --y: 63%;
+    --x: 63;
+    --y: 63;
     --lift: 8px;
   }
   .carrier-stack {
@@ -1488,8 +1487,8 @@ body:not(:has([data-scene])) .carrier {
   }
   .carrier[data-form="index"],
   .carrier[data-form="practice"] {
-    --x: 85%;
-    --y: 19%;
+    --x: 85;
+    --y: 19;
   }
   .hero-layout {
     grid-template-columns: 1fr;
@@ -1680,32 +1679,110 @@ body:not(:has([data-scene])) .carrier {
   }
 }
 
-@media (min-width: 960px) and (min-height: 600px) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  html:has(.hero-field):not(:has(main details[open])) {
-    scroll-snap-type: y proximity;
-  }
-  .hero-field,
-  .work-index,
-  .showcase,
-  .about-section,
-  .contact-field {
-    scroll-snap-align: start;
-  }
+
+/* Entrance choreography: one curve, short staggers, transform and opacity only. */
+.hero-copy h1 .line {
+  display: block;
+  /* Line mask with room for ascenders and descenders. */
+  clip-path: inset(-0.3em -0.3em -0.25em);
+  --enter: 0.12s;
 }
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .showcase .plate-bed {
-      animation: uncover-mount linear both;
-      animation-timeline: --scene;
-      animation-range: entry 0% entry 95%;
-    }
-  }
+.hero-copy h1 .line > span {
+  display: block;
 }
-@keyframes uncover-mount {
+.line-mask {
+  overflow: visible !important;
+  clip-path: inset(-0.3em -0.3em -0.25em);
+}
+.hero-kicker {
+  --enter: 0.05s;
+}
+.hero-copy h1 .line + .line {
+  --enter: 0.22s;
+}
+.instrument {
+  --enter: 0.3s;
+}
+.hero-intro {
+  --enter: 0.4s;
+}
+.hero-actions {
+  --enter: 0.5s;
+}
+.hero-footer {
+  --enter: 0.62s;
+}
+#cover .exhibit-copy > :nth-child(2),
+#cover .plate-link {
+  --enter: 0.12s;
+}
+#cover .exhibit-copy > :nth-child(3) {
+  --enter: 0.24s;
+}
+#cover .exhibit-copy > :nth-child(4) {
+  --enter: 0.32s;
+}
+#cover .exhibit-tail {
+  --enter: 0.45s;
+}
+@keyframes enter-rise {
   from {
-    clip-path: polygon(-10% -10%, 10% -10%, 35% 125%, -10% 125%);
+    opacity: 0;
+    translate: 0 1.75rem;
   }
-  to {
-    clip-path: polygon(-10% -10%, 125% -10%, 145% 125%, -10% 125%);
+}
+@keyframes enter-line {
+  from {
+    translate: 0 160%;
+  }
+}
+@keyframes enter-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes menu-drop {
+  from {
+    opacity: 0;
+    translate: 0 -10px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-kicker,
+  .hero-intro,
+  .hero-actions,
+  .hero-footer,
+  .instrument,
+  #cover :is(.exhibit-nav, .exhibit-copy > *, .plate-link, .exhibit-tail) {
+    animation: enter-rise 1s var(--ease) var(--enter, 0s) backwards;
+  }
+  .hero-copy h1 .line > span {
+    animation: enter-line 1.2s var(--ease) var(--enter) backwards;
+  }
+  .scope canvas,
+  .return-stage canvas {
+    animation: enter-fade 0.8s var(--ease) backwards;
+  }
+  .mobile-menu[open] #mobile-nav {
+    animation: menu-drop 0.4s var(--ease);
+  }
+  main details {
+    interpolate-size: allow-keywords;
+  }
+  main details::details-content {
+    block-size: 0;
+    overflow-y: clip;
+    transition:
+      block-size 0.5s var(--ease),
+      content-visibility 0.5s allow-discrete;
+  }
+  main details[open]::details-content {
+    block-size: auto;
+  }
+}
+@media print {
+  main :is([style*="opacity"], .line) {
+    opacity: 1 !important;
+    transform: none !important;
   }
 }
