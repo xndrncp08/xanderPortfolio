@@ -1,10 +1,13 @@
+import Link from "next/link";
 import { education, experience, path } from "@/data/content";
 
 export default function Experience() {
   return (
     <section
       id="experience"
-      className="experience-section paper"
+      data-scene="Fieldwork"
+      data-form="index"
+      className="scene experience-section paper"
       aria-labelledby="experience-title"
     >
       <div className="wrap career-spread">
@@ -15,6 +18,12 @@ export default function Experience() {
           <h2 className="display" id="experience-title">
             Fieldwork.
           </h2>
+          <blockquote className="field-quote">
+            “Still in daily use, and I still answer when it misbehaves.”
+          </blockquote>
+          <Link className="text-link" href="/work/bmr-pharmacy">
+            BMR Pharmacy case study ↗
+          </Link>
         </div>
         <div>
           <ol className="career-list">

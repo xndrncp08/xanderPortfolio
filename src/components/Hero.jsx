@@ -5,7 +5,13 @@ import LocalTime from "./LocalTime";
 
 export default function Hero() {
   return (
-    <section className="hero-field" aria-labelledby="hero-title">
+    <section
+      id="opening"
+      data-scene="Opening"
+      data-form="core"
+      className="scene hero-field"
+      aria-labelledby="hero-title"
+    >
       <div className="wrap hero-layout">
         <div className="hero-copy">
           <p className="hero-kicker">
@@ -45,7 +51,7 @@ export default function Hero() {
           <LocalTime className="clock" />
         </span>
         <a href="#work">
-          Scroll to explore <span aria-hidden="true">↓</span>
+          Project index <span aria-hidden="true">↓</span>
         </a>
       </div>
     </section>

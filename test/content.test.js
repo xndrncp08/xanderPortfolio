@@ -34,6 +34,10 @@ test("projects have unique slugs, the seven featured ones, and art that exists",
     ["Diskarte", "Resoniq", "KindaMoving", "Barya", "Aral", "FJuan", "SWARM"]
   );
   for (const p of projects) {
+    if (p.featured) {
+      assert.ok(p.preview || p.image, `${p.title} needs product imagery`);
+      if (p.preview) assert.ok(p.previewAlt, `${p.title} needs a screenshot description`);
+    }
     assert.ok(p.logo || p.image, `${p.title} has no art`);
     for (const art of [p.logo, p.image, p.preview, p.mobilePreview].filter(Boolean)) {
       assert.ok(art.startsWith("/projects/"), `${p.title} art must be local`);

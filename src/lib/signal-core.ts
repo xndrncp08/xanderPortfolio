@@ -1,5 +1,4 @@
 import * as THREE from "three";
-import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
@@ -34,13 +33,22 @@ function buildModule() {
   const [base, board, die, lid] = layers;
   const metal = (color: number, metalness = 0.72, roughness = 0.3) =>
     new THREE.MeshStandardMaterial({ color, metalness, roughness });
-  const silver = metal(0xc8cbd2),
+  const silver = metal(0xd3d9ec, 0.9, 0.23),
     edge = metal(0x646b7a),
     dark = metal(0x22262e);
   const black = metal(0x0c1018, 0.35),
-    gold = metal(0xe1bb76),
-    blue = metal(0x304eff, 0.38);
-  const pcb = metal(0x243d49, 0.45),
+    gold = metal(0xe1ad75, 0.83, 0.24),
+    blue = metal(0x234bff, 0.62, 0.19);
+  const copper = metal(0xc77a43, 0.91, 0.23);
+  const silicon = new THREE.MeshPhysicalMaterial({
+    color: 0x223a76,
+    metalness: 0.68,
+    roughness: 0.16,
+    clearcoat: 0.85,
+    iridescence: 0.45,
+    iridescenceIOR: 1.45,
+  });
+  const pcb = metal(0x123b43, 0.48),
     trace = metal(0xa6bfc1, 0.57);
   const led = new THREE.MeshBasicMaterial({ color: 0x779bff });
   function place(
@@ -146,27 +154,68 @@ function buildModule() {
   box(die, edge, 0, 0, 0, 2.58, 0.12, 2.12, 0.04);
   box(die, blue, 0, 0.085, 0, 2.48, 0.1, 2.02, 0.04);
   box(die, black, 0, 0.16, 0, 2.26, 0.075, 1.82, 0.04);
-  box(die, blue, 0, 0.22, 0, 1.6, 0.065, 1.22, 0.045);
+  box(die, copper, 0, 0.22, 0, 1.72, 0.065, 1.32, 0.035);
+  for (let row = 0; row < 2; row++) {
+    for (let col = 0; col < 4; col++) {
+      box(
+        die,
+        silicon,
+        (col - 1.5) * 0.406,
+        0.267,
+        (row - 0.5) * 0.613,
+        0.39,
+        0.03,
+        0.59,
+        0.01,
+      );
+    }
+  }
   for (let i = -9; i <= 9; i++) {
     box(die, led, i * 0.117, 0.141, 0.965, 0.059, 0.018, 0.037);
-    box(die, edge, i * 0.084, 0.257, 0, 0.012, 0.008, 1.03);
+    box(die, gold, i * 0.096, 0.201, -0.79, 0.046, 0.01, 0.12);
   }
   box(lid, dark, 0, 0, 0, 3.04, 0.17, 2.62, 0.07);
   box(lid, silver, 0, 0.11, 0, 2.98, 0.115, 2.56, 0.055);
   box(lid, black, -0.24, 0.18, 0, 2.1, 0.06, 2.35, 0.03);
-  for (let i = 0; i < 24; i++) {
-    const x = -1.2 + i * 0.077;
-    box(
-      lid,
-      i % 6 === 0 ? edge : silver,
-      x,
-      0.32,
-      -0.01,
-      0.047,
-      0.28,
-      2.18,
-      0.011,
+  // A swept fin bank exposes the two copper heat pipes through a milled channel.
+  for (let i = 0; i < 26; i++) {
+    const x = -1.24 + i * 0.075;
+    const crown = 0.23 + 0.2 * Math.sin((Math.PI * i) / 25);
+    const cut = 0.25 * Math.sin(i * 0.16 - 1);
+    for (const side of [-1, 1]) {
+      const end = side * 1.1;
+      const start = cut + side * 0.14;
+      box(
+        lid,
+        i % 8 === 0 ? edge : silver,
+        x,
+        0.2 + crown / 2,
+        (end + start) / 2,
+        0.047,
+        crown,
+        Math.abs(end - start),
+        0.012,
+      );
+    }
+  }
+  for (const offset of [-0.065, 0.065]) {
+    const points = Array.from(
+      { length: 12 },
+      (_, i) =>
+        new THREE.Vector3(
+          -1.29 + i * 0.181,
+          0.29,
+          offset + 0.25 * Math.sin(i * 0.36 - 1),
+        ),
     );
+    const pipe = new THREE.TubeGeometry(
+      new THREE.CatmullRomCurve3(points),
+      24,
+      0.049,
+      8,
+      false,
+    );
+    place(lid, pipe, copper, 0, 0, 0);
   }
   box(lid, dark, 1.03, 0.245, 0, 0.63, 0.145, 2.18, 0.04);
   for (const side of [-1, 1]) {
@@ -185,7 +234,8 @@ function buildModule() {
       disc(lid, dark, x, 0.175, side * 1.13, 0.079, 0.02);
       disc(lid, edge, x, 0.19, side * 1.13, 0.054, 0.025);
       box(lid, black, x, 0.204, side * 1.13, 0.072, 0.006, 0.014, 0, 0.6);
-      disc(base, black, x, 0.15, side * 1.13, 0.087, 0.06);
+      disc(base, copper, x, 0.22, side * 1.13, 0.084, 0.16);
+      disc(base, black, x, 0.306, side * 1.13, 0.049, 0.016);
       disc(board, gold, x, 0.047, side * 1.13, 0.064, 0.012);
       disc(board, black, x, 0.057, side * 1.13, 0.034, 0.012);
     }
@@ -216,7 +266,22 @@ function buildModule() {
   return { root, layers, texture };
 }
 
-export function createSignalCore(canvas: HTMLCanvasElement) {
+// The prefiltered RoomEnvironment is baked into a linear RGBA half-float atlas.
+export async function loadSignalLighting(signal: AbortSignal) {
+  const response = await fetch("/projects/signal-lighting.bin.gz", { signal });
+  if (!response.ok || !response.body)
+    throw new Error("Signal lighting unavailable");
+  const decoded = response.body.pipeThrough(new DecompressionStream("gzip"));
+  return new Uint16Array(await new Response(decoded).arrayBuffer());
+}
+
+export function createSignalCore(
+  canvas: HTMLCanvasElement,
+  lightingData: Uint16Array,
+) {
+  const [width, height] = lightingData;
+  if (!width || !height || lightingData.length !== width * height * 4 + 2)
+    throw new Error("Invalid signal lighting atlas");
   const renderer = new THREE.WebGLRenderer({
     canvas,
     alpha: true,
@@ -229,14 +294,20 @@ export function createSignalCore(canvas: HTMLCanvasElement) {
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   const scene = new THREE.Scene();
-  const environment = new RoomEnvironment();
-  const generator = new THREE.PMREMGenerator(renderer);
-  const lighting = generator.fromScene(environment, 0.035);
-  scene.environment = lighting.texture;
-  scene.environmentIntensity = 0.76;
-  environment.dispose();
-  generator.dispose();
-  const key = new THREE.DirectionalLight(0xffffff, 3.3);
+  const lighting = new THREE.DataTexture(
+    lightingData.subarray(2),
+    width,
+    height,
+    THREE.RGBAFormat,
+    THREE.HalfFloatType,
+  );
+  lighting.mapping = THREE.CubeUVReflectionMapping;
+  lighting.colorSpace = THREE.LinearSRGBColorSpace;
+  lighting.minFilter = lighting.magFilter = THREE.LinearFilter;
+  lighting.needsUpdate = true;
+  scene.environment = lighting;
+  scene.environmentIntensity = 0.86;
+  const key = new THREE.DirectionalLight(0xfff0da, 3.1);
   key.position.set(-3, 7, 2);
   key.castShadow = true;
   key.shadow.mapSize.set(1024, 1024);
@@ -249,9 +320,11 @@ export function createSignalCore(canvas: HTMLCanvasElement) {
     far: 16,
   });
   key.shadow.normalBias = 0.012;
-  const rim = new THREE.DirectionalLight(0x788fff, 2.5);
+  const rim = new THREE.DirectionalLight(0x749fff, 4.2);
   rim.position.set(3, 2, -4);
-  scene.add(key, rim);
+  const bounce = new THREE.DirectionalLight(0xa6c6ff, 1.35);
+  bounce.position.set(-2, -1, 4);
+  scene.add(key, rim, bounce);
   const { root, layers, texture } = buildModule();
   root.traverse((part) => {
     if (part instanceof THREE.Mesh) {
@@ -266,35 +339,59 @@ export function createSignalCore(canvas: HTMLCanvasElement) {
     goal = 1,
     frame = 0,
     visible = true,
-    inspected = -1;
+    inspected = -1,
+    closing = false,
+    focus = 0;
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
   const raycaster = new THREE.Raycaster();
   function draw() {
     frame = 0;
-    if (!visible) return;
+    if (!visible || document.hidden) return;
     const { clientWidth: w, clientHeight: h } = canvas;
     if (!w || !h) return;
-    const span = Math.max(4.86, (4.75 * h) / w);
+    const rect = canvas.getBoundingClientRect();
+    const travel = motion.matches
+      ? 0
+      : THREE.MathUtils.clamp(
+          closing ? rect.top / window.innerHeight : (64 - rect.top) / h,
+          0,
+          1,
+        );
+    const span = Math.max(closing ? 4.3 : 5.04, (4.85 * h) / w);
     camera.top = span / 2;
     camera.bottom = -span / 2;
     camera.right = (span * w) / h / 2;
     camera.left = -camera.right;
     camera.updateProjectionMatrix();
-    camera.position.set(5.5, 4.6, 7.1);
-    camera.lookAt(0, 0.08, 0);
-    root.rotation.y = angle - 0.15;
-    const step = matchMedia("(prefers-reduced-motion: reduce)").matches
-      ? 1
-      : 0.13;
-    spread += (goal - spread) * step;
+    const step = motion.matches ? 1 : 0.16;
+    const targetFocus = !closing && inspected >= 0 ? 1 : 0;
+    focus += (targetFocus - focus) * step;
+    camera.position.set(
+      5.6 - travel * 1.8,
+      4.5 + travel * 2.3 + focus * 0.5,
+      7.3,
+    );
+    camera.lookAt(0, 0.1, 0);
+    root.rotation.y = closing
+      ? 0.42 + travel * 0.35
+      : angle - 0.23 + travel * 0.65;
+    const targetSpread = closing ? travel * 0.48 : goal * (1 - travel * 0.84);
+    spread += (targetSpread - spread) * step;
     layers.forEach((layer, i) => {
-      layer.position.y = (i - 1.5) * (0.32 + 0.57 * spread);
-      layer.position.x = i === inspected ? 0.32 * spread : 0;
+      layer.position.y = (i - 1.5) * (0.32 + 0.62 * spread);
+      layer.position.x = !closing && i === inspected ? 0.42 * focus : 0;
+      layer.rotation.y = (i - 1.5) * spread * (0.028 + travel * 0.09);
     });
     renderer.render(scene, camera);
-    if (Math.abs(goal - spread) > 0.002) request();
+    if (
+      Math.abs(targetSpread - spread) > 0.002 ||
+      Math.abs(targetFocus - focus) > 0.002
+    )
+      request();
   }
   function request() {
-    if (!frame && visible) frame = requestAnimationFrame(draw);
+    if (!frame && visible && !document.hidden)
+      frame = requestAnimationFrame(draw);
   }
   const size = new ResizeObserver(() => {
     renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
@@ -303,10 +400,21 @@ export function createSignalCore(canvas: HTMLCanvasElement) {
   size.observe(canvas);
   const observer = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
-    if (visible) request();
+    if (visible) {
+      window.addEventListener("scroll", request, { passive: true });
+      request();
+    } else {
+      window.removeEventListener("scroll", request);
+    }
   });
   observer.observe(canvas);
+  document.addEventListener("visibilitychange", request);
+  motion.addEventListener("change", request);
   return {
+    dock(returning: boolean) {
+      closing = returning;
+      request();
+    },
     pick(clientX: number, clientY: number) {
       const rect = canvas.getBoundingClientRect();
       const pointer = new THREE.Vector2(
@@ -333,6 +441,9 @@ export function createSignalCore(canvas: HTMLCanvasElement) {
     },
     dispose() {
       cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", request);
+      document.removeEventListener("visibilitychange", request);
+      motion.removeEventListener("change", request);
       size.disconnect();
       observer.disconnect();
       const materials = new Set<THREE.Material>();

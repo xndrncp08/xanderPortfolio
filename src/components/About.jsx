@@ -4,7 +4,13 @@ import Strings from "./Strings";
 
 export default function About() {
   return (
-    <section id="about" className="about-section" aria-labelledby="about-title">
+    <section
+      id="about"
+      data-scene="About Xander"
+      data-form="portrait"
+      className="scene about-section"
+      aria-labelledby="about-title"
+    >
       <div className="wrap">
         <p className="folio-label">
           <i /> About Xander
@@ -18,6 +24,15 @@ export default function About() {
                 fill
                 sizes="(min-width: 800px) 36vw, 88vw"
                 className="object-cover object-[50%_34%]"
+              />
+            </div>
+            <div className="portrait-inset">
+              <Image
+                src={profile.photo}
+                alt="Portrait of Xander outdoors"
+                fill
+                sizes="(min-width: 800px) 12vw, 24vw"
+                className="object-cover"
               />
             </div>
             <figcaption>

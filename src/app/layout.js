@@ -42,7 +42,7 @@ export const metadata = {
   },
 };
 
-export const viewport = { themeColor: "#1b2f9b" };
+export const viewport = { themeColor: "#11141d" };
 
 export default function RootLayout({ children }) {
   return (
@@ -58,7 +58,7 @@ export default function RootLayout({ children }) {
           Skip to content
         </a>
         <Header />
-        <main id="main">{children}</main>
+        <main id="main" tabIndex={-1}>{children}</main>
         <Footer />
       </body>
     </html>

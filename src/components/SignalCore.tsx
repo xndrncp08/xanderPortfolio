@@ -28,7 +28,7 @@ const layers = [
 ];
 
 export default function SignalCore() {
-  const canvas = useRef<HTMLCanvasElement>(null);
+  const mount = useRef<HTMLDivElement>(null);
   const engine = useRef<ReturnType<typeof createSignalCore> | null>(null);
   const pointer = useRef<{
     startX: number;
@@ -48,30 +48,57 @@ export default function SignalCore() {
   const [assembled, setAssembled] = useState(false);
 
   useEffect(() => {
-    const el = canvas.current;
-    if (!el) return;
-    let cancelled = false;
+    const opening = mount.current;
+    if (!opening) return;
+    const closing = document.getElementById("core-return");
+    const canvas = document.createElement("canvas");
+    canvas.setAttribute("aria-hidden", "true");
+    const controller = new AbortController();
+    let attempted = false;
+    let dock: Element = opening;
+
     async function load() {
-      if (!el || cancelled) return;
+      if (attempted) return;
+      attempted = true;
       try {
-        const { createSignalCore } = await import("@/lib/signal-core");
-        if (cancelled) return;
-        engine.current = createSignalCore(el);
+        const { createSignalCore, loadSignalLighting } =
+          await import("@/lib/signal-core");
+        if (controller.signal.aborted) return;
+        const lighting = await loadSignalLighting(controller.signal);
+        if (controller.signal.aborted) return;
+        dock.appendChild(canvas);
+        engine.current = createSignalCore(canvas, lighting);
+        engine.current.dock(dock === closing);
+        dock.setAttribute("data-live", "true");
         setReady(true);
       } catch {
-        if (!cancelled) setFailed(true);
+        if (!controller.signal.aborted) {
+          canvas.remove();
+          setFailed(true);
+        }
       }
     }
     const loss = (event: Event) => {
       event.preventDefault();
+      dock.removeAttribute("data-live");
       setFailed(true);
       setReady(false);
       engine.current?.dispose();
       engine.current = null;
+      canvas.remove();
     };
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      observer.disconnect();
+    const observer = new IntersectionObserver((entries) => {
+      const visible = entries.find((entry) => entry.isIntersecting)?.target;
+      if (!visible) return;
+      if (dock !== visible) {
+        dock.removeAttribute("data-live");
+        dock = visible;
+        if (engine.current) {
+          dock.appendChild(canvas);
+          dock.setAttribute("data-live", "true");
+          engine.current.dock(dock === closing);
+        }
+      }
       if (
         requested ||
         !matchMedia("(pointer: coarse), (prefers-reduced-motion: reduce)")
@@ -79,26 +106,32 @@ export default function SignalCore() {
       )
         void load();
     });
-    observer.observe(el);
-    el.addEventListener("webglcontextlost", loss);
+    observer.observe(opening);
+    if (closing) observer.observe(closing);
+    canvas.addEventListener("webglcontextlost", loss);
     return () => {
-      cancelled = true;
+      controller.abort();
       observer.disconnect();
-      el.removeEventListener("webglcontextlost", loss);
+      canvas.removeEventListener("webglcontextlost", loss);
       engine.current?.dispose();
       engine.current = null;
+      dock.removeAttribute("data-live");
+      canvas.remove();
     };
   }, [requested]);
 
   return (
     <figure className="instrument">
       <div className="scope" data-ready={ready}>
+        <div className="scope-dial" aria-hidden="true">
+          <i />
+        </div>
         <div className="scope-reference" aria-hidden="true">
-          <i /> FIG. 01 <span>/</span> SIGNAL CORE
+          <i /> SIGNAL CORE <span>/</span> XR–01
         </div>
         <div className="scope-axis" aria-hidden="true">
-          Y<br />│<br />
-          └─ X
+          + Y<br />│<br />
+          └── X
         </div>
         {/* The poster is a render of the same model and remains visible without WebGL. */}
         <div
@@ -106,8 +139,9 @@ export default function SignalCore() {
           role="img"
           aria-label="Exploded view of a machined silver heat sink, cobalt processor, circuit board and gold contact pins."
         />
-        <canvas
-          ref={canvas}
+        <div
+          className="core-stage"
+          ref={mount}
           aria-hidden="true"
           onPointerDown={(e) => {
             if (!ready) return;
@@ -138,8 +172,8 @@ export default function SignalCore() {
           }}
         />
         <div className="part-label" aria-hidden="true">
-          {layer ? layer.part : "XR–01"}{" "}
-          <span> / {layer ? layer.discipline : "CORE"}</span>
+          {layer ? layer.part : "04"}{" "}
+          <span> / {layer ? layer.discipline : "LAYERS"}</span>
         </div>
       </div>
       <noscript>
@@ -158,7 +192,7 @@ export default function SignalCore() {
               <FiCrosshair /> Inspect layer
             </button>
           ) : (
-            <span>XR–01 / Exploded view</span>
+            <span>Exploded assembly</span>
           )}
           <span aria-live="polite">
             {layer && ready && (

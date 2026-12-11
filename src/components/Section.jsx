@@ -9,8 +9,10 @@ export default function Section({
   return (
     <section
       id={id}
+      data-scene={title}
+      data-form="quiet"
       aria-labelledby={id + "-title"}
-      className={"folio-section " + className}
+      className={"scene folio-section " + className}
     >
       <div className="wrap">
         <header className="section-heading">
